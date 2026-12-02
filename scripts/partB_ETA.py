@@ -12,7 +12,7 @@ import sys
 import time
 import warnings
 from pathlib import Path
-
+sys.path.append(str(Path(__file__).resolve().parents[1]))
 import joblib
 import numpy as np
 import pandas as pd
