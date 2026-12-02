@@ -8,7 +8,7 @@ Every number in the report is computed here; nothing is typed by hand.
 import hashlib
 import sys
 from pathlib import Path
-
+sys.path.append(str(Path(__file__).resolve().parents[1]))
 import numpy as np
 import pandas as pd
 from scipy import stats
