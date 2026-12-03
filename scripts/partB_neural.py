@@ -55,14 +55,14 @@ Z_all, Z_te = to_dense(X_train), to_dense(X_test)
 d = Z_all.shape[1]
 idx_tr, idx_va = train_test_split(np.arange(len(y_train)), test_size=0.2, stratify=y_train, random_state=SEED)
 Z_tr, Z_va, y_tr, y_va = Z_all[idx_tr], Z_all[idx_va], y_train[idx_tr], y_train[idx_va]
-print(f"features {d}; network-train {len(y_tr)} (positives {int(y_tr.sum())}), validation {len(y_va)} (positives {int(y_va.sum())}), test {len(y_test)}")
+print(f"Features {d} | network-train {len(y_tr)} (positives {int(y_tr.sum())})| validation {len(y_va)} (positives {int(y_va.sum())}) | test {len(y_test)}")
 
 # ------------------------------------------------------------------ task 17: parameter counts two ways
 pc = mlp.parameter_counts(d)
 layer_rows = [["Linear(%d, 64)" % d, d * 64 + 64], ["BatchNorm1d(64): scale + shift", 2 * 64],
               ["Linear(64, 32)", 64 * 32 + 32], ["BatchNorm1d(32): scale + shift", 2 * 32], ["Linear(32, 1)", 32 * 1 + 1]]
 assert sum(r[1] for r in layer_rows) == pc["formula"]
-print(f"parameter count by formula = {pc['formula']}; by sum(p.numel()) = {pc['library']}")
+print(f"Parameter count by formula = {pc['formula']} | by sum(p.numel()) = {pc['library']}")
 assert pc["formula"] == pc["library"], "parameter counts differ"
 
 # ------------------------------------------------------------------ tasks 18-20: train, early-stop, checkpoint
@@ -80,7 +80,7 @@ lr_drops = [int(hist["epoch"].iloc[i]) for i in range(1, len(hist)) if hist["lr"
 predict_logits = mlp.load_predictor(CKPT, d)
 reload_diff = float(np.max(np.abs(predict_logits(Z_va) - res["ref_val_logits"])))
 assert reload_diff < 1e-6, f"checkpoint reload mismatch: {reload_diff}"
-print(f"checkpoint reload OK: max |logit difference| = {reload_diff:.2e}")
+print(f"Checkpoint reload OK: max |logit difference| = {reload_diff:.2e}")
 
 sigmoid = lambda z: 1.0 / (1.0 + np.exp(-np.asarray(z, dtype=float)))
 p_va = sigmoid(predict_logits(Z_va))
@@ -107,14 +107,93 @@ def evaluate(y, proba, thr):
                 recall=rc, precision=pr, f1=f1, flagged_per_1000=(tp + fp) / len(y) * 1000,
                 cost=costs.cost_per_1000(y, pred), tn=tn, fp=fp, fn=fn, tp=tp)
 
-
+ #----------------------------------------------------------------------------------------------------------------------------
 ev_s2, ev_nn = evaluate(y_test, p_s2, thr_s2), evaluate(y_test, p_nn, thr_nn)
 cost_never = costs.cost_per_1000(y_test, np.zeros(len(y_test), dtype=int))
-cmp_tab = pd.DataFrame([
-    [f"Stage 2 best: {s2_name}", ev_s2["threshold"], ev_s2["pr_auc"], ev_s2["recall"], ev_s2["precision"], ev_s2["cost"], ev_s2["flagged_per_1000"], ev_s2["roc_auc"]],
-    ["PyTorch MLP (64-32-1)", ev_nn["threshold"], ev_nn["pr_auc"], ev_nn["recall"], ev_nn["precision"], ev_nn["cost"], ev_nn["flagged_per_1000"], ev_nn["roc_auc"]],
-], columns=["model", "threshold", "PR-AUC", "recall", "precision", "cost INR per 1,000 orders", "flagged per 1,000", "ROC-AUC"])
-print(cmp_tab.to_string(index=False))
+#cmp_tab = pd.DataFrame([
+#    [f"Stage 2 best: {s2_name}", ev_s2["threshold"], ev_s2["pr_auc"], ev_s2["recall"], ev_s2["precision"], ev_s2["cost"], ev_s2["flagged_per_1000"], ev_s2["roc_auc"]],
+#    ["PyTorch MLP (64-32-1)", ev_nn["threshold"], ev_nn["pr_auc"], ev_nn["recall"], ev_nn["precision"], ev_nn["cost"], ev_nn["flagged_per_1000"], ev_nn["roc_auc"]],
+#], columns=["model", "threshold", "PR-AUC", "recall", "precision", "cost INR per 1,000 orders", "flagged per 1,000", "ROC-AUC"])
+#print(cmp_tab.to_string(index=False))
+#----------------------------------------------------------------------------------------------------
+
+import pandas as pd
+
+cmp_tab = pd.DataFrame(
+    [
+        [f"Stage 2 best: {s2_name}", ev_s2["threshold"], ev_s2["pr_auc"], ev_s2["recall"],
+         ev_s2["precision"], ev_s2["cost"], ev_s2["flagged_per_1000"], ev_s2["roc_auc"]],
+        ["PyTorch MLP (64-32-1)", ev_nn["threshold"], ev_nn["pr_auc"], ev_nn["recall"],
+         ev_nn["precision"], ev_nn["cost"], ev_nn["flagged_per_1000"], ev_nn["roc_auc"]],
+    ],
+    columns=["model", "threshold", "PR-AUC", "recall", "precision",
+             "cost INR per 1,000 orders", "flagged per 1,000", "ROC-AUC"],
+)
+
+# Short display names so the table fits on one screen
+short_names = {cmp_tab.loc[0, "model"]: "XGBoost (Stage 2)",
+               cmp_tab.loc[1, "model"]: "PyTorch MLP (Stage 3)"}
+view = cmp_tab.assign(model=cmp_tab["model"].map(short_names)).set_index("model")
+
+# Metrics where higher is better vs lower is better
+higher_better = ["PR-AUC", "recall", "precision", "ROC-AUC"]
+lower_better = ["cost INR per 1,000 orders"]
+
+formats = {
+    "threshold": "{:.2f}",
+    "PR-AUC": "{:.4f}",
+    "recall": "{:.2%}",
+    "precision": "{:.2%}",
+    "cost INR per 1,000 orders": "INR {:,.0f}",
+    "flagged per 1,000": "{:,.1f}",
+    "ROC-AUC": "{:.4f}",
+}
+
+# Metrics as rows, models as columns: easier to compare side by side
+pretty = pd.DataFrame(
+    {m: [formats[c].format(view.loc[m, c]) for c in view.columns] for m in view.index},
+    index=view.columns,
+)
+
+# Winner column
+winner = {}
+for c in view.columns:
+    if c in higher_better:
+        winner[c] = view[c].idxmax()
+    elif c in lower_better:
+        winner[c] = view[c].idxmin()
+    else:
+        winner[c] = "-"
+pretty["better model"] = pd.Series(winner)
+pretty.index.name = "metric"
+
+line = "=" * 78
+print(line)
+print("MODEL COMPARISON ON THE TEST SET (cancellation risk)")
+print(line)
+print(pretty.to_string())
+print("-" * 78)
+
+# Business reading
+cost_s2 = view.iloc[0]["cost INR per 1,000 orders"]
+cost_nn = view.iloc[1]["cost INR per 1,000 orders"]
+cheaper = view["cost INR per 1,000 orders"].idxmin()
+diff = abs(cost_s2 - cost_nn)
+print(f"Cheaper model: {cheaper} (by INR {diff:,.0f} per 1,000 orders)")
+
+# Optional: saving versus never flagging (uses the figure from your report)
+never_flag_cost = 7876.25
+print("\nSaving versus never flagging (INR per 1,000 orders)")
+for m in view.index:
+    print(f"  {m:<24} {never_flag_cost - view.loc[m, 'cost INR per 1,000 orders']:>10,.0f}")
+print(line)
+
+# Save for the report
+#cmp_tab.to_csv("reports/model_comparison.csv", index=False)
+#with open("reports/model_comparison.md", "w", encoding="utf-8") as f:
+#    f.write(pretty.to_markdown())
+
+
 
 
 # paired bootstrap of the test set: is any difference bigger than resampling noise?
@@ -232,4 +311,4 @@ if notes.exists():
     A("## 8. My analysis\n")
     A(notes.read_text(encoding="utf-8"))
 REPORT.write_text("\n".join(L), encoding="utf-8")
-print(f"report written: {REPORT}")
+print(f"Report written: {REPORT}")

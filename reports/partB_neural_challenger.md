@@ -34,7 +34,7 @@ By `sum(p.numel() for p in model.parameters())`: **4,737**. By formula: **4,737*
 - Per batch, in order: zero the gradients, forward pass, loss, backward pass, optimiser step. Evaluation uses `model.eval()` and `torch.no_grad()`.
 - Split of the training set (stratified on `cancelled`, seed 42): 7,654 rows to train (501 cancelled) and 1,914 rows for validation (125 cancelled).
 - Scheduler: `ReduceLROnPlateau` on validation PR-AUC (factor 0.5, patience 3). Early stopping on validation PR-AUC: patience 8, at most 60 epochs.
-- Training took 8 seconds on this machine.
+- Training took 11 seconds on this machine.
 
 ## 3. Training log (one row per epoch)
 
@@ -83,12 +83,12 @@ Operating cost:
 
 | model | file size (MB) | ms per 1,000 orders (batch, this CPU) | serving dependency |
 |---|---|---|---|
-| Stage 2: e) XGBoost, scale_pos_weight=neg/pos | 0.0533 | 22.6293 | scikit-learn / XGBoost (no PyTorch) |
-| PyTorch MLP | 0.0254 | 15.3589 | PyTorch needed at serving (large install) |
+| Stage 2: e) XGBoost, scale_pos_weight=neg/pos | 0.0533 | 22.0082 | scikit-learn / XGBoost (no PyTorch) |
+| PyTorch MLP | 0.0254 | 17.3216 | PyTorch needed at serving (large install) |
 
 ## 6. Recommendation
 
-Serve the Stage 2 model: e) XGBoost, scale_pos_weight=neg/pos. On the same 2,392 test orders it costs INR 5,205 per 1,000 orders against 5,913 for the network (PR-AUC 0.343 versus 0.274); the 95% bootstrap interval of the network's saving, INR -1,248 to -169, is below zero, so the network shows no reliable accuracy gain. Stage 2 is easier to explain (linear coefficients or exact TreeSHAP) and simpler to operate: a 0.05 MB file that needs no PyTorch; batch latency is 23 ms versus 15 ms per 1,000 orders. Keep the network as a challenger and retest it when more data arrives.
+Serve the Stage 2 model: e) XGBoost, scale_pos_weight=neg/pos. On the same 2,392 test orders it costs INR 5,205 per 1,000 orders against 5,913 for the network (PR-AUC 0.343 versus 0.274); the 95% bootstrap interval of the network's saving, INR -1,248 to -169, is below zero, so the network shows no reliable accuracy gain. Stage 2 is easier to explain (linear coefficients or exact TreeSHAP) and simpler to operate: a 0.05 MB file that needs no PyTorch; batch latency is 22 ms versus 17 ms per 1,000 orders. Keep the network as a challenger and retest it when more data arrives.
 
 (100 words)
 
@@ -98,5 +98,3 @@ Serve the Stage 2 model: e) XGBoost, scale_pos_weight=neg/pos. On the same 2,392
 - The preprocessing statistics (imputer, scaler) were fitted on the whole training set, including the validation rows' features (no target), as in Stage 2.
 - Class weighting inflates the network's probabilities; that is why the threshold is chosen by cost, not set to 0.5.
 - A model file can run code when loaded: load `cancel_pipeline.joblib` and `cancel_mlp.pt` only from sources you trust (the checkpoint is loaded with `weights_only=True`).
-
-

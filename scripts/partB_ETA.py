@@ -48,7 +48,7 @@ def rmse(y, p):
 
 
 def say(msg):
-    print(f"[{time.time() - T0:6.0f}s] {msg}", flush=True)
+    print(f"[{time.time()-T0:6.0f}s] {msg}", flush=True)
 
 
 def to_py(v):
@@ -111,7 +111,7 @@ lin_full = make_lin().fit(X_train, y_train)
 Xd = lin_full[:-1].transform(X_train)
 Xd = Xd.toarray() if hasattr(Xd, "toarray") else Xd
 rank = int(np.linalg.matrix_rank(np.column_stack([np.ones(len(Xd)), Xd])))
-print(f"design-matrix rank incl. intercept = {rank}; columns + intercept = {Xd.shape[1] + 1}")
+print(f"design-matrix rank incl. intercept = {rank} | columns + intercept = {Xd.shape[1] + 1}")
 assert rank == Xd.shape[1] + 1, "design matrix is rank deficient"
 
 pre_lin = lin_full.named_steps["pre"]
@@ -274,7 +274,7 @@ loaded = joblib.load(MODEL_PATH)
 assert loaded.steps[0][1].func is ft.build_features and loaded.steps[0][1].kw_args["freq_counts"] == freq
 chk5 = X_test.head(5)
 assert np.allclose(loaded.predict(chk5), final.predict(chk5), atol=1e-9)
-print(f"saved {MODEL_PATH} ({size_mb:.2f} MB), sha256 {model_sha}; reload + 5-row prediction OK")
+print(f"Saved {MODEL_PATH} ({size_mb:.2f} MB)| sha256 {model_sha} | reload + 5-row prediction OK")
 
 # ------------------------------------------------------------------ residual and segment analysis (test, reporting)
 res = X_test[["city", "weather", "distance_km"]].copy()
@@ -412,7 +412,7 @@ if notes.exists():
     A("## 9. My analysis\n")
     A(notes.read_text(encoding="utf-8"))
 REPORT.write_text("\n".join(L), encoding="utf-8")
-print(f"report written: {REPORT}")
+print(f"Report written: {REPORT}")
 
 
 
