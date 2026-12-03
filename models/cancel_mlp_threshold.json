@@ -1,0 +1,6 @@
+{
+ "threshold": 0.68,
+ "selected_on": "validation predictions (20% stratified holdout of the training set)",
+ "validation_cost_per_1000": 5094.0439,
+ "checkpoint": "models\\cancel_mlp.pt"
+}
