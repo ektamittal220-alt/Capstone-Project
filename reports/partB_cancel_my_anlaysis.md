@@ -35,7 +35,7 @@ available at order time. Including them - produced an unrealistic ROC-AUC of
 ## Model selection
 
 Five approaches were compared using stratified 5-fold cross-validation.
-XGBoost achieved the highest mean precision-recall AUC and was selected.
+XGBoost achieved the highest mean precision-recall AUC and  selected.
 The result was a near-tie with logistic regression, but XGBoost met the
 predefined selection criterion.
 
