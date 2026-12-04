@@ -24,35 +24,60 @@
 
 ## Environment
 
-1. `Backends & Tech Stack`
-`Python version` = 3.14.0
-`Operating system` = Window 11
-`Compute Hardware` =  CPU only (no GPU/CUDA required)
-`API Backend` = FastAPI + Uvicorn + Pydantic
-`Vector Database Backend` = ChromaDB (`chroma_store/`)
-`ML & NLP Backends` = PyTorch (CPU build), Transformers, Sentence-Transformers, Scikit-learn,  XGBoost, SHAP, Imbalanced-learn
+### Backends & Tech Stack
 
-2. `Core Stack` :
-    `Embedding Model` = `sentence-transformers/all-MiniLM-L6-v2` (ok)
-    `Cross -Encoder/Reranker` = [OK — or Fallback used (`PARTD_RERANK=none`)]
-    `Language Model (LLM)` =  [OK — or Fallback used (`PARTD_LLM=stub`)(Local CPU inference with    Qwen caused high thermal load and latency across 100+ tickets)]
-    `Retrieval & Chunking Implementation` =  Uses custom, self-contained Python implementations for BM25 lexical retrieval and text splitting/chunking (no external `rank-bm25` or `langchain-text-splitters` dependencies required)
-    
-3. `Setup &  Installation (Once) and Run Commands (Windows PowerShell)`
- python -m venv .venv 
+| Component | Details |
+| :--- | :--- |
+| **Python Version** | `3.14.0` |
+| **Operating System** | Windows 11 |
+| **Compute Hardware** | CPU only (no GPU/CUDA required) |
+| **API Backend** | FastAPI + Uvicorn + Pydantic |
+| **Vector Database Backend** | ChromaDB (`chroma_store/`) |
+| **ML & NLP Backends** | PyTorch (CPU build), Transformers, Sentence-Transformers, Scikit-learn, XGBoost, SHAP, Imbalanced-learn |
+
+### Core Stack
+
+| Component | Configuration / Status |
+| :--- | :--- |
+| **Embedding Model** | `sentence-transformers/all-MiniLM-L6-v2` (OK) |
+| **Cross-Encoder / Reranker** | OK — or fallback used (`PARTD_RERANK=none`) |
+| **Language Model (LLM)** | OK — or fallback used (`PARTD_LLM=stub`) *(Local CPU inference with Qwen caused high thermal load and latency across 100+ tickets)* |
+| **Retrieval & Chunking** | Custom, self-contained Python implementations for BM25 lexical retrieval and text splitting/chunking (no external `rank-bm25` or `langchain-text-splitters` dependencies required) |
+
+
+## Setup & Installation (Windows PowerShell)
+
+### 1. Initial Setup (One-Time)
+
+Create and activate a virtual environment:
+
+```powershell
+python -m venv .venv
 .venv\Scripts\Activate.ps1
 
+# Core data science and ML packages
 pip install numpy pandas scipy scikit-learn imbalanced-learn xgboost shap joblib
+
+# PyTorch (CPU version)
 pip install torch --index-url https://download.pytorch.org/whl/cpu
+
+# NLP, embeddings, and vector database
 pip install transformers sentence-transformers chromadb
+
+# API and server utilities
 pip install fastapi uvicorn pydantic httpx
+# Suppress Hugging Face symlink warnings
+\$env:HF_HUB_DISABLE_SYMLINKS_WARNING="1"
 
-$env:HF_HUB_DISABLE_SYMLINKS_WARNING="1"
-$env:PYTHONPATH=".";python scripts/partD_triage.py or (if fallabck , $env:PARTD_LLM="stub" )
-$env:PYTHONPATH=".";python scripts/partD_build_index.py 
-$env:PYTHONPATH=".";python scripts/partD_retrieval_eval.py
-$env:PYTHONPATH=".";python scripts/partD_assistant_eval.py
-$env:PYTHONPATH=".";python scripts/partD_guardrails.py
+# Run the triage script (standard mode)
+\$env:PYTHONPATH="."; python scripts/partD_triage.py
 
-`Note` - If , partD_triage.py takes too long (15+ minutes) or crashes then you only use $env:PARTD_LLM="stub" as an emergency backup instead of the real qwen language model if your computer is too slow or runs out of memory.
+# Run remaining evaluation and guardrail scripts
+\$env:PYTHONPATH="."; python scripts/partD_build_index.py
+\$env:PYTHONPATH="."; python scripts/partD_retrieval_eval.py
+\$env:PYTHONPATH="."; python scripts/partD_assistant_eval.py
+\$env:PYTHONPATH="."; python scripts/partD_guardrails.py
+
+Note: If partD_triage.py takes too long (15+ minutes) or crashes due to low memory/slow hardware, run it in fallback mode using a lightweight stub instead of the full Qwen language model:
+
 
