@@ -1,4 +1,8 @@
 
 .venv/
-___pycache__/
+__pycache__/
 *.py[cod]
+.env
+.vscode/
+logs/predictions.jsonl
+chroma_store/

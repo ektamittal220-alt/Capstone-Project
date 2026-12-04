@@ -1,0 +1,5 @@
+{
+ "threshold": 0.25,
+ "combined_rate": 0.875,
+ "embedding": "sentence-transformers all-MiniLM-L6-v2 (normalised embeddings)"
+}

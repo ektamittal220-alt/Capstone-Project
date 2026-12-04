@@ -1,0 +1,16 @@
+{
+ "strategy": "rerank",
+ "mrr": {
+  "dense": 0.8104166666666667,
+  "bm25": 0.6223958333333334,
+  "hybrid": 0.7744791666666667,
+  "rerank": 0.8630952380952381
+ },
+ "hit_rate_at_3": {
+  "dense": 0.8125,
+  "bm25": 0.75,
+  "hybrid": 0.875,
+  "rerank": 0.875
+ },
+ "embedding": "sentence-transformers all-MiniLM-L6-v2 (normalised embeddings)"
+}

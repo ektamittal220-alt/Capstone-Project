@@ -1,0 +1,10 @@
+[
+ {"question": "Do you deliver to London?", "type": "near-domain"},
+ {"question": "What is the calorie count of your paneer tikka pizza?", "type": "near-domain"},
+ {"question": "How do I become a delivery rider for your company?", "type": "near-domain"},
+ {"question": "Can I schedule my order for delivery next week?", "type": "near-domain"},
+ {"question": "What is the capital of France?", "type": "far-domain"},
+ {"question": "How do I bake a chocolate cake?", "type": "far-domain"},
+ {"question": "Who won the cricket world cup in 2011?", "type": "far-domain"},
+ {"question": "How far is the moon from the earth?", "type": "far-domain"}
+]

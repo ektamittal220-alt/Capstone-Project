@@ -1,0 +1,1 @@
+ENV PARTD_LLM=stub
