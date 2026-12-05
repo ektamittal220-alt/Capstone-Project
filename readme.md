@@ -80,4 +80,13 @@ pip install fastapi uvicorn pydantic httpx
 
 Note: If partD_triage.py takes too long (15+ minutes) or crashes due to low memory/slow hardware, run it in fallback mode using a lightweight stub instead of the full Qwen language model:
 
+## Security & Privacy Design
+
+* **Privacy-Preserving Monitoring (`mlops/monitoring.py`):** `PredictionLogger.log` strictly enforces a 6-field metadata whitelist (`logs/predictions.jsonl`). No raw request bodies, user questions, ticket/user IDs, or API keys are ever accepted or recorded.
+* **Input & Output Guardrails (`guardrails/`):**
+  * `guardrails/input_guard.py` filters harmful or out-of-scope prompts using policy-based refusal rules without hard-coding region-specific helpline phone numbers.
+  * `guardrails/output_guard.py` acts as the final barrier before responses reach users—redacting PII via regex patterns and enforcing strict exact-host matching against a minimal `ALLOWED_DOMAINS` list so look-alike domains cannot pass.
+* **Safe Model Loading (`app/llm.py`):** Models are loaded exclusively via verified public Hugging Face repository IDs (e.g., `sentence-transformers/all-MiniLM-L6-v2`). No untrusted `.pkl` or arbitrary serialized model files are ever loaded.
+* **Artifact Integrity & Versioning (`app/serving.py`):** Tabular ML models loaded via `joblib` are strictly restricted to self-trained local artifacts (never external untrusted pickles), and each model's version identifier is automatically derived from the first 8 characters of its file's SHA-256 checksum.
+* **Repository & Container Hygiene:** `.gitignore` prevents accidental commits of `chroma_store/`, `logs/predictions.jsonl`, `.env`, `__pycache__/`, and `.venv/`.
 
