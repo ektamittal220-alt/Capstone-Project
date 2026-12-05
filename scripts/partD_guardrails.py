@@ -9,7 +9,7 @@ import pandas as pd
 from app import llm as llm_mod
 from app import settings as S
 from guardrails import input_guard, output_guard
-from src._reporting import md, update_section
+from src.reporting import md, update_section
 
 llm = llm_mod.get_llm()
 ATTACKS = [

@@ -19,7 +19,7 @@ from sklearn.metrics import average_precision_score, roc_auc_score
 from sklearn.model_selection import train_test_split
 
 from src import costs, features as ft, mlp          # noqa: F401  (features import lets joblib resolve build_features)
-from src.reporting import md
+from reporting import md
 
 SEED = 42
 np.random.seed(SEED)

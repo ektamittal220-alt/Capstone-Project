@@ -12,7 +12,7 @@ import pandas as pd
 
 from app import retrieval as R
 from app import settings as S
-from src._reporting import md, update_section
+from src.reporting import md, update_section
 
 if not Path(S.HELP_CENTER).exists():
     sys.exit("data/help_center.json missing: run python data/generate_data.py first")

@@ -18,7 +18,7 @@ from app import llm as llm_mod
 from app import retrieval as R
 from app import settings as S
 from app.assistant import Assistant
-from src._reporting import md, update_section
+from src.reporting import md, update_section
 
 asst = Assistant()
 golden, oos = R.load_golden(), json.load(open(S.OOS, encoding="utf-8"))

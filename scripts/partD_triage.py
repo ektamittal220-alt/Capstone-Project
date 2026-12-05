@@ -13,7 +13,7 @@ import pandas as pd
 
 from app import llm as llm_mod
 from app import settings as S
-from src._reporting import md, update_section
+from src.reporting import md, update_section
 
 np.random.seed(S.SEED)
 if not Path(S.TICKETS).exists():

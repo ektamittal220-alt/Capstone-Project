@@ -20,9 +20,9 @@ def _read_json(path, default):
 class Assistant:
     def __init__(self, strategy=None, threshold=None):
         self.docs = R.load_docs()
+        self.collection = R.open_collection()          # fail fast (before any model download) if the Chroma store has not been built
         self.embedder = R.get_embedder([d["indexed"] for d in self.docs])
         self.reranker = R.get_reranker()
-        self.collection = R.open_collection()
         self.retrievers = R.Retrievers(self.embedder, self.collection, self.docs, self.reranker)
         self.llm = llm_mod.get_llm()
         self.strategy = strategy or _read_json(S.BEST_RETRIEVER_FILE, {}).get("strategy", S.DEFAULT_STRATEGY)

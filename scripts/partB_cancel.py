@@ -29,7 +29,7 @@ from sklearn.tree import DecisionTreeClassifier, export_text
 from xgboost import XGBClassifier
 
 from src import costs, features as ft
-from src.reporting import md, sha256
+from reporting import md, sha256
 
 warnings.filterwarnings("ignore", category=ConvergenceWarning)
 SEED = 42

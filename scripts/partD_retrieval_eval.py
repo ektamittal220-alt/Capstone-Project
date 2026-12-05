@@ -11,7 +11,7 @@ import pandas as pd
 from app import retrieval as R
 from app import settings as S
 from app.llm import content_tokens
-from src._reporting import md, update_section
+from src.reporting import md, update_section
 
 docs = R.load_docs()
 embedder = R.get_embedder([d["indexed"] for d in docs])

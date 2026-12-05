@@ -21,7 +21,7 @@ from sklearn.preprocessing import StandardScaler
 
 from src import recommender as rc
 from src.clustering import dunn_index
-from src.reporting import md
+from reporting import md
 
 SEED = 42
 np.random.seed(SEED)

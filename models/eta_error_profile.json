@@ -1,0 +1,30 @@
+{
+ "definition": "confidence = share of test orders in the same distance band whose absolute ETA error was at most 5 minutes",
+ "source": "data/test.csv residuals of models/eta_pipeline.joblib",
+ "bands": {
+  "short": {
+   "n": 943,
+   "within_5_min": 0.7529162248144221,
+   "p05": -6.957698693218668,
+   "p95": 7.458298647795834
+  },
+  "medium": {
+   "n": 869,
+   "within_5_min": 0.6892980437284235,
+   "p05": -8.557853008951753,
+   "p95": 8.272053536633914
+  },
+  "long": {
+   "n": 489,
+   "within_5_min": 0.5971370143149284,
+   "p05": -9.739499917354427,
+   "p95": 9.775151977505356
+  },
+  "distance missing": {
+   "n": 91,
+   "within_5_min": 0.2857142857142857,
+   "p05": -15.283698899693427,
+   "p95": 26.381962480548435
+  }
+ }
+}

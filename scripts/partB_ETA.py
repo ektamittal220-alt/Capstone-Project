@@ -29,7 +29,7 @@ from sklearn.neighbors import KNeighborsRegressor
 from xgboost import XGBRegressor
 
 from src import features as ft
-from src.reporting import md, sha256
+from reporting import md, sha256
 
 warnings.filterwarnings("ignore", category=ConvergenceWarning)
 SEED = 42
